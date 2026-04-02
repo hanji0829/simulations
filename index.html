@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Division Simulation</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #f8f9fa;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .simulation {
+            flex: 1;
+            display: flex;
+            position: relative;
+        }
+
+        .left-panel {
+            width: 28%;
+            display: flex;
+            flex-direction: column;
+            border-right: 6px solid #1e3a8a;
+            background: #ffffff;
+        }
+
+        /* PART 1 */
+        .part1 {
+            flex: 1;
+            padding: 32px 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            border-bottom: 6px solid #1e3a8a;
+            background: linear-gradient(180deg, #f0f4ff, #ffffff);
+        }
+
+        .math-expression {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 3rem;
+            font-weight: 600;
+            color: #1e3a8a;
+        }
+
+        .input-box {
+            width: 180px;
+            height: 78px;
+            font-size: 2.6rem;
+            font-weight: 700;
+            text-align: center;
+            border: 5px solid #1e3a8a;
+            border-radius: 14px;
+            background: white;
+            box-shadow: 0 6px 16px rgba(30, 58, 138, 0.2);
+            outline: none;
+        }
+
+        .input-box:focus {
+            box-shadow: 0 0 0 6px rgba(30, 58, 138, 0.35);
+        }
+
+        .divisor-input {
+            width: 120px;
+        }
+
+        .division-sign {
+            font-size: 3.6rem;
+            font-weight: 700;
+            color: #1e3a8a;
+        }
+
+        .clear-btn {
+            padding: 12px 36px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            background: #e11d48;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.3);
+        }
+
+        .clear-btn:hover {
+            background: #be123c;
+            transform: translateY(-2px);
+        }
+
+        /* PART 2 */
+        .part2 {
+            flex: 2;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: #ffffff;
+        }
+
+        .part2-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .part2-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #1e3a8a;
+        }
+
+        .part2-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 10px 24px;
+            background: #1e3a8a;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.98rem;
+        }
+
+        .action-btn:hover {
+            background: #1e40af;
+        }
+
+        .rename-btn {
+            background: #1e3a8a;
+        }
+
+        .rearrange-btn {
+            background: #2563eb;
+        }
+
+        .disc-pool {
+            flex: 1;
+            background: #f1f5f9;
+            border: 3px dashed #64748b;
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-content: flex-start;
+            overflow-y: auto;
+        }
+
+        /* PART 3 */
+        .right-panel {
+            flex: 1;
+            padding: 18px 20px;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow: hidden;
+        }
+
+        .part3-header {
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: #1e3a8a;
+            margin-bottom: 6px;
+        }
+
+        .rows-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+
+        .share-row {
+            height: 48px;
+            border: 3px solid #64748b;
+            background: linear-gradient(90deg, #f8fafc, #e2e8f0);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            gap: 10px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+            transition: border-color 0.2s;
+        }
+
+        .share-row:hover {
+            border-color: #1e3a8a;
+        }
+
+        .group-label {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #1e3a8a;
+            min-width: 78px;
+            padding: 4px 10px;
+            background: white;
+            border-radius: 9999px;
+            box-shadow: 0 2px 5px rgba(30, 58, 138, 0.15);
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .drop-zone {
+            flex: 1;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            overflow-x: auto;
+            padding: 3px 0;
+        }
+
+        /* Discs */
+        .disc {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #1e2937;
+            box-shadow: 0 3px 7px rgba(0, 0, 0, 0.25),
+                        inset 0 2px 4px rgba(255,255,255,0.5);
+            cursor: grab;
+            transition: all 0.15s;
+            border: 2.5px solid #1e2937;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        .disc:active {
+            cursor: grabbing;
+        }
+
+        .disc.highlighted {
+            transform: scale(1.25);
+            box-shadow: 0 0 0 5px #facc15;
+        }
+
+        /* Place value colors */
+        .disc[data-place="1000"] { background: linear-gradient(145deg, #a78bfa, #7c3aed); }
+        .disc[data-place="100"]  { background: linear-gradient(145deg, #60a5fa, #2563eb); }
+        .disc[data-place="10"]   { background: linear-gradient(145deg, #4ade80, #16a34a); }
+        .disc[data-place="1"]    { background: linear-gradient(145deg, #fcd34d, #eab308); }
+
+        .vertical-line {
+            position: absolute;
+            left: 28%;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            background: #1e3a8a;
+            z-index: 10;
+        }
+
+        .empty-hint {
+            font-size: 0.88rem;
+            color: #64748b;
+            font-style: italic;
+            opacity: 0.75;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="simulation">
+        <!-- LEFT PANEL -->
+        <div class="left-panel">
+
+            <!-- PART 1 -->
+            <div class="part1">
+                <div class="math-expression">
+                    <input id="dividend-input" type="text" class="input-box" maxlength="5" placeholder="246">
+                    <span class="division-sign">÷</span>
+                    <input id="divisor-input" type="text" class="input-box divisor-input" maxlength="1" placeholder="3">
+                </div>
+                <button id="clear-btn" class="clear-btn">CLEAR</button>
+            </div>
+
+            <!-- PART 2 -->
+            <div class="part2">
+                <div class="part2-header">
+                    <div class="part2-title">Place Value Discs</div>
+                    <div class="part2-buttons">
+                        <button id="rearrange-btn" class="action-btn rearrange-btn">REARRANGE</button>
+                        <button id="rename-btn" class="action-btn rename-btn">RENAME SELECTED</button>
+                    </div>
+                </div>
+                <div class="disc-pool" id="disc-pool"></div>
+            </div>
+        </div>
+
+        <div class="vertical-line"></div>
+
+        <!-- PART 3 -->
+        <div class="right-panel">
+            <div class="part3-header">
+                Share into Groups — <span id="divisor-display" style="background:#1e3a8a;color:white;padding:2px 12px;border-radius:9999px;">—</span>
+            </div>
+            <div id="rows-container" class="rows-container"></div>
+        </div>
+    </div>
+
+    <script>
+        let selectedDisc = null;
+        let draggedElement = null;
+        let currentDividend = 0;
+        let currentDivisor = 0;
+
+        function createDisc(placeValue) {
+            const disc = document.createElement('div');
+            disc.className = 'disc';
+            disc.dataset.place = placeValue;
+            disc.textContent = placeValue === 1000 ? '1K' : placeValue;
+            disc.draggable = true;
+
+            disc.addEventListener('dragstart', (e) => {
+                draggedElement = disc;
+                e.dataTransfer.effectAllowed = 'move';
+                disc.style.opacity = '0.5';
+            });
+
+            disc.addEventListener('dragend', () => {
+                disc.style.opacity = '1';
+                draggedElement = null;
+            });
+
+            disc.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (selectedDisc) selectedDisc.classList.remove('highlighted');
+                selectedDisc = disc;
+                selectedDisc.classList.add('highlighted');
+            });
+
+            return disc;
+        }
+
+        function updatePart2() {
+            const pool = document.getElementById('disc-pool');
+            pool.innerHTML = '';
+
+            if (currentDividend <= 0) return;
+
+            let remaining = currentDividend;
+
+            let count = Math.floor(remaining / 1000);
+            for (let i = 0; i < count; i++) pool.appendChild(createDisc(1000));
+            remaining %= 1000;
+
+            count = Math.floor(remaining / 100);
+            for (let i = 0; i < count; i++) pool.appendChild(createDisc(100));
+            remaining %= 100;
+
+            count = Math.floor(remaining / 10);
+            for (let i = 0; i < count; i++) pool.appendChild(createDisc(10));
+            remaining %= 10;
+
+            for (let i = 0; i < remaining; i++) pool.appendChild(createDisc(1));
+        }
+
+        // New: Rearrange discs by place value (group same values together)
+        function rearrangeDiscs() {
+            const pool = document.getElementById('disc-pool');
+            const allDiscs = Array.from(pool.querySelectorAll('.disc'));
+
+            if (allDiscs.length === 0) return;
+
+            // Group discs by place value
+            const groups = {
+                1000: [],
+                100: [],
+                10: [],
+                1: []
+            };
+
+            allDiscs.forEach(disc => {
+                const place = parseInt(disc.dataset.place);
+                if (groups[place]) groups[place].push(disc);
+            });
+
+            // Clear pool
+            pool.innerHTML = '';
+
+            // Re-add in order: 1000s → 100s → 10s → 1s
+            [1000, 100, 10, 1].forEach(place => {
+                groups[place].forEach(disc => {
+                    pool.appendChild(disc);
+                });
+            });
+        }
+
+        function createShareRow(index) {
+            const row = document.createElement('div');
+            row.className = 'share-row';
+
+            const label = document.createElement('div');
+            label.className = 'group-label';
+            label.textContent = `Group ${index + 1}`;
+            row.appendChild(label);
+
+            const dropZone = document.createElement('div');
+            dropZone.className = 'drop-zone';
+            dropZone.innerHTML = `<span class="empty-hint">Drag discs here</span>`;
+            row.appendChild(dropZone);
+
+            row.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                row.style.borderColor = '#1e3a8a';
+            });
+
+            row.addEventListener('dragleave', () => {
+                row.style.borderColor = '#64748b';
+            });
+
+            row.addEventListener('drop', (e) => {
+                e.preventDefault();
+                row.style.borderColor = '#64748b';
+
+                if (draggedElement && draggedElement.classList.contains('disc')) {
+                    const hint = dropZone.querySelector('.empty-hint');
+                    if (hint) hint.remove();
+                    dropZone.appendChild(draggedElement);
+                }
+            });
+
+            return row;
+        }
+
+        function updatePart3() {
+            const container = document.getElementById('rows-container');
+            const display = document.getElementById('divisor-display');
+
+            container.querySelectorAll('.disc').forEach(disc => {
+                document.getElementById('disc-pool').appendChild(disc);
+            });
+
+            container.innerHTML = '';
+
+            if (currentDivisor < 1 || currentDivisor > 9) {
+                display.textContent = '—';
+                return;
+            }
+
+            display.textContent = currentDivisor;
+
+            for (let i = 0; i < currentDivisor; i++) {
+                container.appendChild(createShareRow(i));
+            }
+        }
+
+        function renameSelectedDisc() {
+            if (!selectedDisc) {
+                alert("Please click a disc in Part 2 to select it first.");
+                return;
+            }
+
+            const place = parseInt(selectedDisc.dataset.place);
+            if (place === 1) {
+                alert("Ones cannot be renamed further.");
+                return;
+            }
+
+            const lowerPlace = place / 10;
+            const parent = selectedDisc.parentElement;
+            parent.removeChild(selectedDisc);
+
+            const pool = document.getElementById('disc-pool');
+            for (let i = 0; i < 10; i++) {
+                pool.appendChild(createDisc(lowerPlace));
+            }
+
+            selectedDisc = null;
+        }
+
+        function setupListeners() {
+            const dividendInput = document.getElementById('dividend-input');
+            const divisorInput = document.getElementById('divisor-input');
+
+            dividendInput.addEventListener('input', () => {
+                const val = dividendInput.value.trim();
+                currentDividend = /^\d+$/.test(val) ? parseInt(val) : 0;
+                if (currentDividend > 99999) currentDividend = 99999;
+                updatePart2();
+            });
+
+            divisorInput.addEventListener('input', () => {
+                const val = divisorInput.value.trim();
+                currentDivisor = /^[1-9]$/.test(val) ? parseInt(val) : 0;
+                updatePart3();
+            });
+
+            document.getElementById('clear-btn').addEventListener('click', () => {
+                dividendInput.value = '';
+                divisorInput.value = '';
+                currentDividend = 0;
+                currentDivisor = 0;
+                updatePart2();
+                updatePart3();
+                if (selectedDisc) selectedDisc.classList.remove('highlighted');
+                selectedDisc = null;
+            });
+
+            document.getElementById('rename-btn').addEventListener('click', renameSelectedDisc);
+            document.getElementById('rearrange-btn').addEventListener('click', rearrangeDiscs);
+        }
+
+        // Initialize
+        window.onload = () => {
+            setupListeners();
+        };
+    </script>
+</body>
+</html>
